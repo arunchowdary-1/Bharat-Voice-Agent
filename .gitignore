@@ -1,0 +1,15 @@
+.env
+.env.local
+node_modules/
+.next/
+__pycache__/
+*.tsbuildinfo
+qdrant_data/
+.venv/
+venv/
+
+# AI assistant files
+.claude/
+CLAUDE.md
+AGENTS.md
+.mcp.json

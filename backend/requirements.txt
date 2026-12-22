@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+supabase
+httpx
+python-multipart
+python-dotenv
+beautifulsoup4
+reportlab
+selenium
+webdriver-manager

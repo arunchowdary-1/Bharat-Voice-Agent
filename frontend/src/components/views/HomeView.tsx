@@ -26,7 +26,7 @@ export default function HomeView({ cw, go, search }: Props) {
   const total = CORE_FIELDS.length;
   const name = String(cw.userProfile?.name ?? "").split(" ")[0];
   const matched = cw.schemes.length > 0;
-  const list = (matched ? cw.schemes : cw.catalogue).slice(0, 6);
+  const list = (matched ? cw.schemes : cw.catalogue.filter(s => !s.closed)).slice(0, 6);
 
   // Saved, not yet applied, and closing within 30 days
   const due = cw.applications.filter(a => a.status === "saved")

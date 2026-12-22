@@ -74,6 +74,10 @@ class NewStates(unittest.TestCase):
         self.assertEqual(status("wb_annapurna", state="West Bengal", gender="महिला", age=24), "not_eligible")
         self.assertEqual(status("tn_magalir_thittam", state="Tamil Nadu", gender="F", age=70, annual_income=100000), "eligible")
 
+    def test_closed_schemes_are_not_listed(self):
+        shown, ruled_out, _ = match({"state": "West Bengal", "gender": "female", "age": 30})
+        self.assertFalse([r["id"] for r in shown + ruled_out if r["closed"]])
+
     def test_closed_to_new_people(self):
         for key in ("tn_magalir_thittam", "mh_ladki_bahin", "wb_annapurna"):
             self.assertTrue(evaluate(BY_ID[key], {})["closed"])

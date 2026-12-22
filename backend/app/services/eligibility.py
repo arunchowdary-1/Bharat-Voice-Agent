@@ -317,13 +317,13 @@ def evaluate(scheme, profile):
             "missing": [f for f in QUESTIONS if f in missing], "passed": len(passed)}
 
 def match(profile, skip=()):
-    """Returns (schemes worth showing, schemes ruled out, the next field to ask about or None)."""
-    results = [evaluate(s, profile) for s in SCHEMES]
+    """Returns (schemes worth showing, schemes ruled out, the next field to ask about or None). Closed schemes are left out."""
+    results = [r for r in (evaluate(s, profile) for s in SCHEMES) if not r["closed"]]
     order = {"eligible": 0, "check": 1, "need_info": 2}
     shown = [r for r in results if r["status"] in ("eligible", "check") or (r["status"] == "need_info" and r["passed"])]
-    shown.sort(key=lambda r: (r["closed"], order[r["status"]], -r["passed"]))
+    shown.sort(key=lambda r: (order[r["status"]], -r["passed"]))
     ruled_out = [r for r in results if r["status"] == "not_eligible"]
     # Only ask what could still change a result for a scheme that is open
-    wanted = {f for r in results if r["status"] == "need_info" and not r["closed"] for f in r["missing"]}
+    wanted = {f for r in results if r["status"] == "need_info" for f in r["missing"]}
     ask = next((f for f in QUESTIONS if f in wanted and f not in skip), None)
     return shown, ruled_out, ask

@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import SchemeStatus from "@/components/SchemeStatus";
+import { daysLeft } from "@/lib/reminders";
 import type { Caseworker } from "@/hooks/useCaseworker";
 import type { Scheme } from "@/lib/types";
 
@@ -11,7 +12,6 @@ function SchemeCard({ scheme, onDraft, busy, saved, onSave }: { scheme: Scheme; 
       {scheme.eligibility_reason && <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm">{scheme.eligibility_reason}</p>}
       <p className="text-sm">{scheme.benefits || scheme.description}</p>
       <dl className="space-y-1 text-xs text-muted">
-        <div><dt className="inline font-semibold">Deadline: </dt><dd className="inline">{scheme.application_deadline || "Open"}</dd></div>
         {!!scheme.required_documents?.length && <div><dt className="inline font-semibold">Documents: </dt><dd className="inline">{scheme.required_documents.join(", ")}</dd></div>}
       </dl>
       {!!scheme.also_needed?.length && (
@@ -31,6 +31,10 @@ function SchemeCard({ scheme, onDraft, busy, saved, onSave }: { scheme: Scheme; 
         <button type="button" disabled={saved} onClick={onSave} className="btn btn-secondary">{saved ? "Saved" : "Save"}</button>
         {scheme.source_url && <a href={scheme.source_url} target="_blank" rel="noreferrer" className="btn btn-secondary"><ExternalLink className="h-4 w-4" /> Official portal</a>}
       </div>
+      <p className="border-t border-black/10 pt-3 text-sm">
+        <strong>Deadline: </strong>{scheme.application_deadline || "No last date recorded. Check the portal."}
+        {scheme.closes && !scheme.closed && <strong className={daysLeft(scheme.closes) <= 14 ? "text-red-600" : ""}> {daysLeft(scheme.closes) === 0 ? "Last day today." : `${daysLeft(scheme.closes)} days left.`}</strong>}
+      </p>
     </li>
   );
 }
@@ -38,7 +42,7 @@ function SchemeCard({ scheme, onDraft, busy, saved, onSave }: { scheme: Scheme; 
 export default function SchemesView({ cw, query, onDraft }: { cw: Caseworker; query: string; onDraft: (id: string) => void }) {
   const words = query.trim().toLowerCase();
   const listProps = (id: string) => ({ saved: cw.applications.some(a => a.scheme_id === id), onSave: () => cw.saveApplication(id, "saved") });
-  const all = cw.catalogue.filter(s => `${s.title} ${s.description ?? ""} ${s.benefits ?? ""}`.toLowerCase().includes(words));
+  const all = cw.catalogue.filter(s => !s.closed && `${s.title} ${s.description ?? ""} ${s.benefits ?? ""}`.toLowerCase().includes(words));
 
   return (
     <div className="space-y-8">

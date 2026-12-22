@@ -10,7 +10,7 @@ export default function ApplicationsView({ cw, go }: { cw: Caseworker; go: () =>
         <p className="text-sm text-muted">Schemes you saved. Mark one as applied after you have submitted it on the official portal.</p>
       </div>
       <p role="status" className="text-sm text-red-600">{cw.listError}</p>
-      {cw.applications.length === 0 && (
+      {!cw.applications.some(a => a.status === "applied" || cw.catalogue.some(s => s.id === a.scheme_id && !s.closed)) && (
         <div className="card space-y-3 p-6 text-sm text-muted">
           <p>Nothing saved yet. Press “Save” on any scheme.</p>
           <button type="button" className="btn btn-primary" onClick={go}>See schemes</button>
@@ -19,7 +19,8 @@ export default function ApplicationsView({ cw, go }: { cw: Caseworker; go: () =>
       <ul className="space-y-3">
         {cw.applications.map(a => {
           const scheme = cw.catalogue.find(s => s.id === a.scheme_id);
-          if (!scheme) return null;
+          // A closed scheme drops off the list, unless the person already applied for it
+          if (!scheme || (scheme.closed && a.status !== "applied")) return null;
           const left = scheme.closes && !scheme.closed ? daysLeft(scheme.closes) : null;
           return (
             <li key={a.scheme_id} className="card flex flex-wrap items-center gap-3 p-4">
